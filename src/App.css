@@ -1,0 +1,62 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #20243a;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 8%;
+  background: white;
+}
+
+.navbar h2 {
+  color: #6254d9;
+}
+
+.login-btn,
+.upload-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 22px;
+  background: #6254d9;
+  color: white;
+  cursor: pointer;
+}
+
+.hero {
+  text-align: center;
+  padding: 90px 20px;
+}
+
+.hero h1 {
+  color: #666;
+  font-size: 42px;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.gallery {
+  padding: 30px 8%;
+}
+
+.gallery h2 {
+  margin-bottom: 12px;
+}
+
+.gallery p {
+  color: #777;
+}
