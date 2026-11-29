@@ -15,16 +15,36 @@ async function restFetch(path, options = {}) {
     },
   });
   const data = await res.json();
-  if (!res.ok)
+  if (!res.ok) {
     throw new Error(data.message || `Request failed (${res.status})`);
+  }
   return data;
+}
+
+function putToS3(url, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) {
+        onProgress(Math.round((e.loaded / e.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else reject(new Error(`status ${xhr.status}`));
+    };
+    xhr.onerror = () => reject(new Error("Failed to fetch"));
+    xhr.send(file);
+  });
 }
 
 export async function listPhotosRest() {
   return restFetch("/photos");
 }
 
-export async function uploadPhoto(file) {
+export async function uploadPhoto(file, onProgress) {
   let meta;
   try {
     meta = await restFetch("/upload-url", {
@@ -32,17 +52,12 @@ export async function uploadPhoto(file) {
       body: JSON.stringify({ fileName: file.name, contentType: file.type }),
     });
   } catch (e) {
-    throw new Error(`STEP 1 failed (API Gateway): ${e.message}`, { cause: e });
+    throw new Error(`Could not start upload: ${e.message}`, { cause: e });
   }
   try {
-    const put = await fetch(meta.uploadUrl, {
-      method: "PUT",
-      headers: { "Content-Type": file.type },
-      body: file,
-    });
-    if (!put.ok) throw new Error(`status ${put.status}`);
+    await putToS3(meta.uploadUrl, file, onProgress);
   } catch (e) {
-    throw new Error(`STEP 2 failed (S3): ${e.message}`, { cause: e });
+    throw new Error(`Could not save to storage: ${e.message}`, { cause: e });
   }
   return meta.photoId;
 }
