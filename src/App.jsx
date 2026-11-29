@@ -24,6 +24,16 @@ const authComponents = {
   },
 };
 
+function safeUrl(value) {
+  try {
+    const u = new URL(value);
+    if (u.protocol === "https:" || u.protocol === "blob:") return u.href;
+  } catch {
+    // invalid URL
+  }
+  return "";
+}
+
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString(undefined, {
     year: "numeric",
@@ -57,7 +67,7 @@ function Lightbox({ photo, onClose }) {
         ✕
       </button>
       <img
-        src={photo.url}
+        src={safeUrl(photo.url)}
         alt={photo.fileName}
         onClick={(e) => e.stopPropagation()}
       />
@@ -177,7 +187,7 @@ function Gallery({ refreshKey, goUpload }) {
         {state.photos.map((p) => (
           <figure key={p.photoId} className="card">
             <button className="thumb" onClick={() => setSelected(p)}>
-              <img src={p.url} alt={p.fileName} loading="lazy" />
+              <img src={safeUrl(p.url)} alt={p.fileName} loading="lazy" />
             </button>
             <figcaption>
               <strong title={p.fileName}>{p.fileName}</strong>
@@ -185,7 +195,7 @@ function Gallery({ refreshKey, goUpload }) {
               <div className="actions">
                 <a
                   className="btn mini icon"
-                  href={p.downloadUrl}
+                  href={safeUrl(p.downloadUrl)}
                   title="Download"
                   aria-label={`Download ${p.fileName}`}
                 >
@@ -335,7 +345,7 @@ function Upload({ onDone, notify }) {
         </div>
       ) : (
         <div className="preview">
-          <img src={preview} alt="Preview" />
+          <img src={safeUrl(preview)} alt="Preview" />
           <p>
             <strong>{file.name}</strong>
             <span className="muted"> · {(file.size / 1024).toFixed(0)} KB</span>
