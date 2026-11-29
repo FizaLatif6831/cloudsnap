@@ -31,7 +31,7 @@ export async function uploadPhoto(file) {
       body: JSON.stringify({ fileName: file.name, contentType: file.type }),
     });
   } catch (e) {
-    throw new Error(`STEP 1 failed (API Gateway): ${e.message}`);
+    throw new Error(`STEP 1 failed (API Gateway): ${e.message}`, { cause: e });
   }
   try {
     const put = await fetch(meta.uploadUrl, {
@@ -41,7 +41,7 @@ export async function uploadPhoto(file) {
     });
     if (!put.ok) throw new Error(`status ${put.status}`);
   } catch (e) {
-    throw new Error(`STEP 2 failed (S3): ${e.message}`);
+    throw new Error(`STEP 2 failed (S3): ${e.message}`, { cause: e });
   }
   return meta.photoId;
 }
