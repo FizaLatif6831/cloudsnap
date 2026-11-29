@@ -183,8 +183,27 @@ function Gallery({ refreshKey, goUpload }) {
               <strong title={p.fileName}>{p.fileName}</strong>
               <span>{formatDate(p.createdAt)}</span>
               <div className="actions">
-                <a className="btn mini" href={p.downloadUrl}>
-                  Download
+                <a
+                  className="btn mini icon"
+                  href={p.downloadUrl}
+                  title="Download"
+                  aria-label={`Download ${p.fileName}`}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
                 </a>
                 <button className="btn mini" onClick={() => rename(p)}>
                   Rename

@@ -444,3 +444,10 @@ a.btn {
   text-decoration: none;
   text-align: center;
 }
+
+.btn.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+}
