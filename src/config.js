@@ -23,4 +23,3 @@ export const apiUrl =
   "https://fwr0guie1e.execute-api.us-east-1.amazonaws.com/prod";
 export const graphqlUrl =
   "https://l727bkzutrfypng6sjcakhfwv4.appsync-api.us-east-1.amazonaws.com/graphql";
-
