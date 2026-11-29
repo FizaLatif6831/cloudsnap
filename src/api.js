@@ -1,5 +1,5 @@
-import { fetchAuthSession } from 'aws-amplify/auth';
-import { apiUrl, graphqlUrl } from './config.js';
+import { fetchAuthSession } from "aws-amplify/auth";
+import { apiUrl, graphqlUrl } from "./config.js";
 
 async function getToken() {
   const { tokens } = await fetchAuthSession();
@@ -10,24 +10,25 @@ async function restFetch(path, options = {}) {
   const res = await fetch(`${apiUrl}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: await getToken(),
     },
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.message || `Request failed (${res.status})`);
+  if (!res.ok)
+    throw new Error(data.message || `Request failed (${res.status})`);
   return data;
 }
 
 export async function listPhotosRest() {
-  return restFetch('/photos');
+  return restFetch("/photos");
 }
 
 export async function uploadPhoto(file) {
   let meta;
   try {
-    meta = await restFetch('/upload-url', {
-      method: 'POST',
+    meta = await restFetch("/upload-url", {
+      method: "POST",
       body: JSON.stringify({ fileName: file.name, contentType: file.type }),
     });
   } catch (e) {
@@ -35,8 +36,8 @@ export async function uploadPhoto(file) {
   }
   try {
     const put = await fetch(meta.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type },
+      method: "PUT",
+      headers: { "Content-Type": file.type },
       body: file,
     });
     if (!put.ok) throw new Error(`status ${put.status}`);
@@ -48,13 +49,13 @@ export async function uploadPhoto(file) {
 
 export async function listPhotosGraphQL() {
   const res = await fetch(graphqlUrl, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: await getToken(),
     },
     body: JSON.stringify({
-      query: 'query { listMyPhotos { photoId fileName s3Key createdAt } }',
+      query: "query { listMyPhotos { photoId fileName s3Key createdAt } }",
     }),
   });
   const json = await res.json();
