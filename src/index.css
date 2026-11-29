@@ -418,3 +418,29 @@ figcaption span {
     justify-content: center;
   }
 }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn.mini {
+  padding: 5px 10px;
+  font-size: 0.85rem;
+}
+
+.btn.danger {
+  color: var(--err);
+  border-color: var(--err);
+}
+
+.btn.danger:hover {
+  background: #fdecec;
+}
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+  text-align: center;
+}

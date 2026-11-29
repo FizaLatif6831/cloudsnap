@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Authenticator } from "@aws-amplify/ui-react";
 import { fetchAuthSession } from "aws-amplify/auth";
-import { listPhotosRest, listPhotosGraphQL, uploadPhoto } from "./api.js";
+import {
+  listPhotosRest,
+  listPhotosGraphQL,
+  uploadPhoto,
+  deletePhoto,
+  renamePhoto,
+} from "./api.js";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -58,6 +64,13 @@ function Lightbox({ photo, onClose }) {
       <p>
         {photo.fileName} · {formatDate(photo.createdAt)}
       </p>
+      <a
+        className="btn primary"
+        href={photo.downloadUrl}
+        onClick={(e) => e.stopPropagation()}
+      >
+        Download
+      </a>
     </div>
   );
 }
@@ -70,6 +83,39 @@ function Gallery({ refreshKey, goUpload }) {
   });
   const [selected, setSelected] = useState(null);
   const closeLightbox = useCallback(() => setSelected(null), []);
+
+  async function remove(photo) {
+    if (!window.confirm(`Delete "${photo.fileName}"? This cannot be undone.`)) {
+      return;
+    }
+    try {
+      await deletePhoto(photo.photoId);
+      setState((s) => ({
+        ...s,
+        photos: s.photos.filter((p) => p.photoId !== photo.photoId),
+      }));
+    } catch (e) {
+      window.alert(`Could not delete: ${e.message}`);
+    }
+  }
+
+  async function rename(photo) {
+    const name = window.prompt("New name for this photo:", photo.fileName);
+    if (name === null) return;
+    const clean = name.trim();
+    if (!clean || clean === photo.fileName) return;
+    try {
+      await renamePhoto(photo.photoId, clean);
+      setState((s) => ({
+        ...s,
+        photos: s.photos.map((p) =>
+          p.photoId === photo.photoId ? { ...p, fileName: clean } : p,
+        ),
+      }));
+    } catch (e) {
+      window.alert(`Could not rename: ${e.message}`);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -136,6 +182,23 @@ function Gallery({ refreshKey, goUpload }) {
             <figcaption>
               <strong title={p.fileName}>{p.fileName}</strong>
               <span>{formatDate(p.createdAt)}</span>
+              <div className="actions">
+                <a className="btn mini" href={p.downloadUrl}>
+                  Download
+                </a>
+                <button className="btn mini" onClick={() => rename(p)}>
+                  Rename
+                </button>
+                <button className="btn mini danger" onClick={() => remove(p)}>
+                  Delete
+                </button>
+                <button className="btn mini" onClick={() => rename(p)}>
+                  Rename
+                </button>
+                <button className="btn mini danger" onClick={() => remove(p)}>
+                  Delete
+                </button>
+              </div>
             </figcaption>
           </figure>
         ))}

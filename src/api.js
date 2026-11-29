@@ -77,3 +77,14 @@ export async function listPhotosGraphQL() {
   if (json.errors) throw new Error(json.errors[0].message);
   return json.data.listMyPhotos;
 }
+
+export async function deletePhoto(photoId) {
+  return restFetch(`/photos/${photoId}`, { method: "DELETE" });
+}
+
+export async function renamePhoto(photoId, fileName) {
+  return restFetch(`/photos/${photoId}`, {
+    method: "PUT",
+    body: JSON.stringify({ fileName }),
+  });
+}
