@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Authenticator } from '@aws-amplify/ui-react';
-import { fetchAuthSession } from 'aws-amplify/auth';
-import { listPhotosRest, listPhotosGraphQL, uploadPhoto } from './api.js';
+import { useEffect, useState } from "react";
+import { Authenticator } from "@aws-amplify/ui-react";
+import { fetchAuthSession } from "aws-amplify/auth";
+import { listPhotosRest, listPhotosGraphQL, uploadPhoto } from "./api.js";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 
 function Gallery({ refreshKey }) {
   const [photos, setPhotos] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -38,19 +38,19 @@ function Gallery({ refreshKey }) {
 }
 
 function Upload({ onDone }) {
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState("");
 
   async function handleChange(e) {
     const file = e.target.files[0];
     if (!file) return;
     if (file.size > MAX_SIZE) {
-      setStatus('File too large (max 5 MB).');
+      setStatus("File too large (max 5 MB).");
       return;
     }
-    setStatus('Uploading...');
+    setStatus("Uploading...");
     try {
       await uploadPhoto(file);
-      setStatus('Upload complete!');
+      setStatus("Upload complete!");
       onDone();
     } catch (err) {
       setStatus(`Error: ${err.message}`);
@@ -67,7 +67,7 @@ function Upload({ onDone }) {
 }
 
 function Profile() {
-  const [info, setInfo] = useState({ email: '', groups: [], count: null });
+  const [info, setInfo] = useState({ email: "", groups: [], count: null });
 
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +78,7 @@ function Profile() {
       if (!cancelled) {
         setInfo({
           email: payload.email,
-          groups: payload['cognito:groups'] || [],
+          groups: payload["cognito:groups"] || [],
           count: photos.length,
         });
       }
@@ -93,40 +93,42 @@ function Profile() {
     <div>
       <h2>Profile</h2>
       <p>Email: {info.email}</p>
-      <p>Groups: {info.groups.join(', ') || 'none yet (sign out and in again)'}</p>
-      <p>Photos (from GraphQL): {info.count ?? '...'}</p>
+      <p>
+        Groups: {info.groups.join(", ") || "none yet (sign out and in again)"}
+      </p>
+      <p>Photos (from GraphQL): {info.count ?? "..."}</p>
     </div>
   );
 }
 
 export default function App() {
-  const [tab, setTab] = useState('gallery');
+  const [tab, setTab] = useState("gallery");
   const [refreshKey, setRefreshKey] = useState(0);
 
   return (
-    <Authenticator socialProviders={['google']} loginMechanisms={['email']}>
+    <Authenticator socialProviders={["google"]} loginMechanisms={["email"]}>
       {({ signOut }) => (
         <div className="app">
           <header>
             <h1>CloudSnap</h1>
             <nav>
-              <button onClick={() => setTab('gallery')}>Gallery</button>
-              <button onClick={() => setTab('upload')}>Upload</button>
-              <button onClick={() => setTab('profile')}>Profile</button>
+              <button onClick={() => setTab("gallery")}>Gallery</button>
+              <button onClick={() => setTab("upload")}>Upload</button>
+              <button onClick={() => setTab("profile")}>Profile</button>
               <button onClick={signOut}>Sign out</button>
             </nav>
           </header>
           <main>
-            {tab === 'gallery' && <Gallery refreshKey={refreshKey} />}
-            {tab === 'upload' && (
+            {tab === "gallery" && <Gallery refreshKey={refreshKey} />}
+            {tab === "upload" && (
               <Upload
                 onDone={() => {
                   setRefreshKey((k) => k + 1);
-                  setTab('gallery');
+                  setTab("gallery");
                 }}
               />
             )}
-            {tab === 'profile' && <Profile />}
+            {tab === "profile" && <Profile />}
           </main>
         </div>
       )}
